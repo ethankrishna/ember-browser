@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data: ember:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Settings</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+  .acct { display: flex; align-items: center; gap: 16px; padding: 20px; }
+  .acct .av { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 700; color: #fff; }
+  .acct .av { border: 0; position: relative; overflow: hidden; cursor: pointer; }
+  .av-edit { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; background: rgba(0,0,0,.55); font-size: 10.5px; font-weight: 600; line-height: 20px; opacity: 0; transition: opacity .15s; }
+  .acct .av:hover .av-edit { opacity: 1; }
+  .swatches { display: flex; gap: 8px; }
+  .sw { width: 24px; height: 24px; border-radius: 50%; border: 0; padding: 0; transition: transform .12s; }
+  .sw:hover { transform: scale(1.12); }
+  .sw.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #fff; }
+  .acct .n { font-size: 17px; font-weight: 650; }
+  .ext { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-top: 1px solid var(--line); }
+  .ext img { width: 36px; height: 36px; border-radius: 8px; }
+  .ext .noimg { width: 36px; height: 36px; border-radius: 8px; background: #33343c; display: grid; place-items: center; }
+  .ext .grow { flex: 1; min-width: 0; }
+  .ext .d { color: var(--text-2); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #2f3038; color: var(--text-2); margin-left: 6px; }
+  .pill.ok { background: rgba(34,197,94,.15); color: #86efac; }
+  .pill.bad { background: rgba(239,68,68,.15); color: #fca5a5; }
+  .status-dot { width: 10px; height: 10px; border-radius: 5px; background: #6b7280; flex: none; }
+  .status-dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+  .status-dot.bad { background: #ef4444; }
+  select.field { width: auto; min-width: 200px; appearance: none; padding-right: 28px; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="%23aaa" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>'); background-repeat: no-repeat; background-position: right 10px center; }
+  .inline-form { display: flex; gap: 8px; padding: 0 20px 16px; flex-wrap: wrap; }
+  .inline-form .field { flex: 1; min-width: 160px; }
+  kbd { font: 12px ui-monospace, Menlo, monospace; background: #2a2b32; padding: 2px 7px; border-radius: 5px; box-shadow: inset 0 -1px 0 rgba(255,255,255,.08); }
+  .kgrid { display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; padding: 6px 20px 18px; }
+  section { scroll-margin-top: 20px; }
+  .hostlist { padding: 0 20px 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .host { background: #2a2b32; border-radius: 14px; padding: 4px 6px 4px 11px; font-size: 12.5px; display: flex; align-items: center; gap: 4px; }
+  .host button { border: 0; background: none; color: var(--text-3); width: 18px; height: 18px; border-radius: 9px; }
+  .host button:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .imp-list { padding: 0 20px 14px; font-size: 12.5px; color: var(--text-2); line-height: 1.7; max-height: 220px; overflow-y: auto; }
+  code { background: #2a2b32; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <h1><span class="logo">⚙︎</span>Settings</h1>
+    <a class="nav" href="#account">Account</a>
+    <a class="nav" href="#claude">Claude AI</a>
+    <a class="nav" href="#appearance">Appearance</a>
+    <a class="nav" href="#shields">Shields & privacy</a>
+    <a class="nav" href="#extensions">Extensions</a>
+    <a class="nav" href="#import">Import from Chrome</a>
+    <a class="nav" href="#startup">Startup & default</a>
+    <a class="nav" href="#shortcuts">Keyboard shortcuts</a>
+    <a class="nav" href="#about">About Ember</a>
+  </nav>
+  <main class="main">
+
+    <section id="account">
+      <h2>Account</h2>
+      <div class="card">
+        <div class="acct"><button class="av" id="acct-av" title="Change profile picture"><span class="av-txt"></span><span class="av-edit">Edit</span></button><div class="grow"><div class="n" id="acct-name"></div><div class="muted small" id="acct-user"></div></div>
+          <button class="btn" id="signout">Sign out</button></div>
+        <div class="row"><div class="grow"><div class="t">Profile picture</div><div class="d">Shown in the toolbar, new tab page and sign-in screen</div></div>
+          <button class="btn" id="av-pick">Choose photo…</button><button class="btn" id="av-remove">Remove</button></div>
+        <div class="row"><div class="grow"><div class="t">Color</div><div class="d">Used when there's no photo</div></div><div class="swatches" id="av-colors"></div></div>
+        <div class="row"><div class="grow"><div class="t">Display name</div></div><input class="field" id="rename" style="width:240px"><button class="btn" id="rename-btn">Save</button></div>
+        <div class="row"><div class="grow"><div class="t">Keep me signed in</div><div class="d">Skip the password screen when Ember opens on this Mac</div></div><button class="switch" id="autologin"></button></div>
+        <div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:100%"><div class="t">Change password</div></div>
+          <input type="password" class="field" id="pw-old" placeholder="Current password" style="flex:1">
+          <input type="password" class="field" id="pw-new" placeholder="New password" style="flex:1">
+          <button class="btn" id="pw-btn">Update</button></div>
+        <div class="row"><div class="grow"><div class="t">Google account</div><div class="d">Sign in to Google normally on any Google site. Your session stays inside this Ember account.</div></div><button class="btn" data-open="https://accounts.google.com/">Sign in to Google</button></div>
+        <div class="row"><div class="grow"><div class="t" style="color:#ff9b9b">Delete this Ember account</div><div class="d">Removes all its data from this Mac</div></div><input type="password" class="field" id="del-pw" placeholder="Password" style="width:160px"><button class="btn danger" id="del-btn">Delete</button></div>
+      </div>
+    </section>
+
+    <section id="claude">
+      <h2>Claude AI</h2>
+      <div class="card">
+        <div class="row"><span class="status-dot" id="cl-dot"></span><div class="grow"><div class="t" id="cl-title">Checking Claude…</div><div class="d" id="cl-desc"></div></div><button class="btn" id="cl-recheck">Re-check</button></div>
+        <div class="desc" style="padding-top:12px">Ember uses <b>Claude Code</b> on this Mac, signed in with your Claude subscription (Pro / Max), so there are no API keys and nothing extra to pay. Open the panel with the <b>Claude</b> button, <kbd>⇧⌘.</kbd>, or <kbd>⌘J</kbd>. In the address bar, type <code>? question</code> or press <kbd>Tab</kbd> on "Ask Claude".</div>
+        <div class="row"><div class="grow"><div class="t">Model</div><div class="d">Which Claude model answers in the browser</div></div>
+          <select class="field" id="ai-model"><option value="default">Default (your Claude Code setting)</option><option value="sonnet">Sonnet (fast, recommended)</option><option value="opus">Opus (most capable)</option><option value="haiku">Haiku (fastest)</option></select></div>
+        <div class="row"><div class="grow"><div class="t">Agent mode permissions</div><div class="d">In Agent mode Claude can click, type, open tabs and run scripts in your browser.</div></div>
+          <select class="field" id="ai-perm"><option value="full">Full control (no prompts)</option><option value="ask">Ask before every action</option></select></div>
+        <div class="row"><div class="grow"><div class="t">Share page with Claude</div><div class="d">Send the visible text of the current page with each message (you can toggle this in the panel too)</div></div><button class="switch" id="ai-page"></button></div>
+      </div>
+    </section>
+
+    <section id="appearance">
+      <h2>Appearance</h2>
+      <div class="card">
+        <div class="row"><div class="grow"><div class="t">Vertical tabs sidebar</div><div class="d">Keep the tab sidebar expanded. When collapsed, hover it to peek. <kbd>⇧⌘S</kbd></div></div><button class="switch" id="ap-side"></button></div>
+        <div class="row"><div class="grow"><div class="t">Bookmarks bar</div><div class="d"><kbd>⇧⌘B</kbd></div></div><button class="switch" id="ap-bm"></button></div>
+        <div class="row"><div class="grow"><div class="t">New tab wallpaper & shortcuts</div><div class="d">Open a new tab and click <b>Customize</b> in the bottom-right corner</div></div><button class="btn" data-open="ember://newtab/">Open new tab</button></div>
+      </div>
+    </section>
+
+    <section id="shields">
+      <h2>Shields & privacy</h2>
+      <div class="card">
+        <div class="row"><div class="grow"><div class="t">Shields (block trackers & ads)</div><div class="d"><span id="sh-total">0</span> trackers & ads blocked so far</div></div><button class="switch" id="sh-on"></button></div>
+        <div class="row"><div class="grow"><div class="t">Sites with Shields down</div></div></div>
+        <div class="hostlist" id="sh-hosts"></div>
+        <div class="row"><div class="grow"><div class="t">Clear browsing data</div><div class="d">For this Ember account</div></div>
+          <label class="small"><input type="checkbox" id="cd-h" checked> History</label>
+          <label class="small"><input type="checkbox" id="cd-c"> Cookies & site data</label>
+          <label class="small"><input type="checkbox" id="cd-x" checked> Cache</label>
+          <button class="btn" id="cd-btn">Clear</button></div>
+      </div>
+    </section>
+
+    <section id="extensions">
+      <h2>Extensions</h2>
+      <div class="card">
+        <div class="desc" style="padding-top:16px">Ember runs Chrome extensions. Install them from the Chrome Web Store with the normal <b>Add to Chrome</b> button, or bring over the ones you already have in Chrome.</div>
+        <div class="inline-form">
+          <button class="btn primary" data-open="https://chromewebstore.google.com/">Open Chrome Web Store</button>
+          <button class="btn" id="ext-import">Import my Chrome extensions</button>
+          <button class="btn" id="ext-unpacked">Load unpacked…</button>
+        </div>
+        <div class="inline-form"><input class="field" id="ext-id" placeholder="Paste a Chrome Web Store link or extension ID"><button class="btn" id="ext-id-btn">Install</button></div>
+        <div id="ext-list"></div>
+      </div>
+    </section>
+
+    <section id="import">
+      <h2>Import from Google Chrome</h2>
+      <div class="card">
+        <div class="row"><div class="grow"><div class="t">Chrome profile</div><div class="d">Bookmarks and extensions come from this profile</div></div><select class="field" id="imp-prof"></select></div>
+        <div class="row"><div class="grow"><div class="t">Bookmarks</div><div class="d">Adds Chrome bookmarks you don't already have (folders kept)</div></div><button class="btn" id="imp-bm">Import now</button></div>
+        <div class="row"><div class="grow"><div class="t">Keep bookmarks in sync</div><div class="d">Pull in new Chrome bookmarks each time Ember starts</div></div><button class="switch" id="imp-auto"></button></div>
+        <div class="row"><div class="grow"><div class="t">Extensions</div><div class="d" id="imp-ext-d">Reinstalls your Chrome extensions from the Web Store</div></div><button class="btn" id="imp-ext">Import now</button></div>
+        <div class="imp-list" id="imp-result"></div>
+      </div>
+    </section>
+
+    <section id="startup">
+      <h2>Startup & default browser</h2>
+      <div class="card">
+        <div class="row"><div class="grow"><div class="t">Continue where you left off</div><div class="d">Reopen your tabs when Ember starts</div></div><button class="switch" id="st-restore"></button></div>
+        <div class="row"><div class="grow"><div class="t">Default browser</div><div class="d" id="def-d">Open links from other apps in Ember</div></div><button class="btn" id="def-btn">Make default</button></div>
+      </div>
+    </section>
+
+    <section id="shortcuts">
+      <h2>Keyboard shortcuts</h2>
+      <div class="card"><div class="kgrid">
+        <span>New tab / window</span><span><kbd>⌘T</kbd> <kbd>⌘N</kbd></span>
+        <span>Close tab / reopen closed tab</span><span><kbd>⌘W</kbd> <kbd>⇧⌘T</kbd></span>
+        <span>Address bar</span><span><kbd>⌘L</kbd></span>
+        <span>Next / previous tab</span><span><kbd>⌃⇥</kbd> <kbd>⌥⌘→</kbd> <kbd>⌥⌘←</kbd></span>
+        <span>Jump to tab 1–8 / last</span><span><kbd>⌘1</kbd>…<kbd>⌘8</kbd> <kbd>⌘9</kbd></span>
+        <span>Back / forward / reload</span><span><kbd>⌘[</kbd> <kbd>⌘]</kbd> <kbd>⌘R</kbd></span>
+        <span>Find in page</span><span><kbd>⌘F</kbd> <kbd>⌘G</kbd></span>
+        <span>Bookmark page / bookmarks bar</span><span><kbd>⌘D</kbd> <kbd>⇧⌘B</kbd></span>
+        <span>Toggle sidebar</span><span><kbd>⇧⌘S</kbd></span>
+        <span>Claude panel / ask Claude</span><span><kbd>⇧⌘.</kbd> <kbd>⌘J</kbd></span>
+        <span>Summarize page with Claude</span><span><kbd>⇧⌘U</kbd></span>
+        <span>History / bookmark manager</span><span><kbd>⌘Y</kbd> <kbd>⌥⌘B</kbd></span>
+        <span>Zoom</span><span><kbd>⌘+</kbd> <kbd>⌘−</kbd> <kbd>⌘0</kbd></span>
+        <span>Developer tools</span><span><kbd>⌥⌘I</kbd></span>
+      </div></div>
+    </section>
+
+    <section id="about">
+      <h2>About Ember</h2>
+      <div class="card"><div class="desc" style="padding-top:16px" id="about-d"></div></div>
+    </section>
+  </main>
+</div>
+<script src="/common.js"></script>
+<script src="/settings.js"></script>
+</body>
+</html>

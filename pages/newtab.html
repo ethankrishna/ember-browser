@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data: ember:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>New Tab</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+  html, body { height: 100%; overflow: hidden; background: #0d0b1d; user-select: none; }
+  #wall { position: fixed; inset: 0; background-size: cover; transition: opacity .6s; }
+  #wall.loading { opacity: 0; }
+  #shade { position: fixed; inset: 0; background: rgba(0,0,0,.18); pointer-events: none; }
+  .top { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; padding: 16px 20px; gap: 6px; z-index: 5; }
+  .stats { display: flex; gap: 22px; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+  .stat b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
+  .stat b.o { color: #ff8a5c; }
+  .stat span { font-size: 11.5px; opacity: .8; }
+  .grow { flex: 1; }
+  .glink { color: #fff; font-size: 13.5px; padding: 6px 10px; border-radius: 8px; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
+  .glink:hover { background: rgba(255,255,255,.14); text-decoration: none; }
+  .iconbtn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: none; border: 0; color: #fff; transition: background .15s; }
+  .iconbtn:hover { background: rgba(255,255,255,.16); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; margin-left: 6px; box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
+  .center { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(640px, 90vw); text-align: center; }
+  .clock { color: #fff; font-size: 76px; font-weight: 250; letter-spacing: -2px; text-shadow: 0 2px 24px rgba(0,0,0,.35); line-height: 1; }
+  .greet { color: rgba(255,255,255,.88); font-size: 19px; margin: 10px 0 26px; text-shadow: 0 1px 10px rgba(0,0,0,.4); }
+  .sbox { position: relative; }
+  .sbar { display: flex; align-items: center; gap: 12px; height: 52px; border-radius: 26px; padding: 0 20px; background: rgba(255,255,255,.95); color: #202124; box-shadow: 0 8px 30px rgba(0,0,0,.25); transition: box-shadow .2s, border-radius .15s; }
+  .sbar:focus-within { box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  .sbox.open .sbar { border-radius: 26px 26px 0 0; }
+  .sbar input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; color: #202124; user-select: text; }
+  .sbar input::placeholder { color: #70757a; }
+  .gdot { display: flex; gap: 3px; } .gdot i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+  .sugs { position: absolute; left: 0; right: 0; top: 52px; background: rgba(255,255,255,.98); border-radius: 0 0 26px 26px; padding: 0 0 12px; box-shadow: 0 16px 40px rgba(0,0,0,.3); text-align: left; overflow: hidden; z-index: 10; }
+  .sugs::before { content: ''; display: block; height: 1px; background: #e8eaed; margin: 0 20px 6px; }
+  .sug { display: flex; align-items: center; gap: 14px; padding: 9px 22px; color: #202124; font-size: 15px; }
+  .sug.sel, .sug:hover { background: #f1f3f4; }
+  .sug svg { color: #9aa0a6; }
+  .sug .u { color: #70757a; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .shortcuts { display: grid; grid-template-columns: repeat(auto-fill, 112px); justify-content: center; gap: 8px; margin-top: 34px; }
+  .sc { position: relative; height: 112px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #fff; text-decoration: none !important; transition: background .15s, transform .15s; }
+  .sc:hover { background: rgba(255,255,255,.14); transform: translateY(-2px); }
+  .sc .ico { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+  .sc .ico img { width: 24px; height: 24px; }
+  .sc .lbl { font-size: 12.5px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .sc .more { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 12px; border: 0; background: none; color: #fff; opacity: 0; display: grid; place-items: center; }
+  .sc:hover .more { opacity: .85; } .sc .more:hover { background: rgba(255,255,255,.2); opacity: 1; }
+  .sc.add .ico { background: rgba(255,255,255,.25); color: #fff; font-size: 26px; font-weight: 300; }
+  .bottom { position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: flex-end; padding: 16px 20px; gap: 10px; }
+  .credit { color: rgba(255,255,255,.85); font-size: 12px; max-width: 50%; text-shadow: 0 1px 6px rgba(0,0,0,.6); line-height: 1.4; }
+  .credit a { color: #fff; }
+  .custom { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 20px; border: 0; background: rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(16px); transition: background .15s; }
+  .custom:hover { background: rgba(255,255,255,.26); }
+  .apps { position: fixed; top: 62px; right: 20px; width: 340px; max-height: 480px; overflow-y: auto; background: #fff; border-radius: 24px; padding: 14px; box-shadow: 0 16px 50px rgba(0,0,0,.35); display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; z-index: 20; animation: popIn .18s var(--ease); transform-origin: top right; }
+  @keyframes popIn { from { opacity: 0; transform: scale(.94); } }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px 10px; border-radius: 14px; color: #3c4043; font-size: 13px; text-decoration: none !important; }
+  .app:hover { background: #e8f0fe; }
+  .app img { width: 36px; height: 36px; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 380px; background: rgba(24,24,30,.92); backdrop-filter: blur(30px); box-shadow: -10px 0 40px rgba(0,0,0,.4); padding: 22px; transform: translateX(110%); transition: transform .3s var(--ease); z-index: 30; overflow-y: auto; }
+  .drawer.open { transform: none; }
+  .drawer h3 { margin: 0 0 4px; font-size: 18px; }
+  .drawer h4 { margin: 22px 0 10px; font-size: 13px; color: var(--text-2); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .wps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .wp { aspect-ratio: 16/10; border-radius: 10px; border: 0; position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transition: transform .15s, box-shadow .15s; background-size: cover !important; }
+  .wp:hover { transform: scale(1.04); }
+  .wp.on { box-shadow: 0 0 0 2px var(--accent); }
+  .wp span { position: absolute; left: 6px; bottom: 4px; font-size: 10.5px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+  .drow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; z-index: 40; }
+  .modal { width: 380px; background: #23242a; border-radius: 16px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .modal h3 { margin: 0 0 14px; }
+  .modal label { display: block; font-size: 12px; color: var(--text-2); margin: 10px 0 5px; }
+  .modal .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div id="wall" class="loading"></div>
+  <div id="shade"></div>
+  <div class="top">
+    <div class="stats" id="stats"></div>
+    <div class="grow"></div>
+    <a class="glink" href="https://mail.google.com/">Gmail</a>
+    <a class="glink" href="https://www.google.com/imghp">Images</a>
+    <button class="iconbtn" id="apps-btn" title="Google apps"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/></svg></button>
+    <div class="avatar" id="avatar"></div>
+  </div>
+
+  <div class="center fade-in">
+    <div class="clock" id="clock"></div>
+    <div class="greet" id="greet"></div>
+    <div class="sbox" id="sbox">
+      <div class="sbar">
+        <div class="gdot"><i style="background:#4285f4"></i><i style="background:#ea4335"></i><i style="background:#fbbc05"></i><i style="background:#34a853"></i></div>
+        <input id="q" placeholder="Search Google or type a URL" autocomplete="off" spellcheck="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </div>
+      <div class="sugs" id="sugs" hidden></div>
+    </div>
+    <div class="shortcuts" id="shortcuts"></div>
+  </div>
+
+  <div class="bottom">
+    <div class="credit" id="credit"></div>
+    <button class="custom" id="custom-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Customize</button>
+  </div>
+
+  <div class="apps" id="apps" hidden></div>
+
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;align-items:center;justify-content:space-between"><h3>Customize</h3><button class="iconbtn" id="drawer-close">✕</button></div>
+    <div class="muted small">Make your new tab page yours.</div>
+    <h4>Wallpaper</h4>
+    <div class="wps" id="wps"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" id="wp-upload" style="flex:1">Upload image…</button>
+    </div>
+    <h4>Show on new tab</h4>
+    <div class="drow"><span>Shields stats</span><button class="switch" id="tg-stats"></button></div>
+    <div class="drow"><span>Shortcuts</span><button class="switch" id="tg-shortcuts"></button></div>
+    <div class="drow"><span>Clock</span><button class="switch" id="tg-clock"></button></div>
+  </aside>
+
+  <script src="/common.js"></script>
+  <script src="/newtab.js"></script>
+</body>
+</html>

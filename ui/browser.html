@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data: blob: crx:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Ember</title>
+<link rel="stylesheet" href="browser.css">
+</head>
+<body>
+  <header id="toolbar">
+    <div class="traffic-space"></div>
+    <button class="tb" id="btn-sidebar" title="Toggle sidebar (⇧⌘S)"></button>
+    <div class="nav">
+      <button class="tb" id="btn-back" title="Back (⌘[)"></button>
+      <button class="tb" id="btn-forward" title="Forward (⌘])"></button>
+      <button class="tb" id="btn-reload" title="Reload (⌘R)"></button>
+    </div>
+    <div id="omnibox">
+      <span id="omni-icon"></span>
+      <input id="omni-input" spellcheck="false" autocomplete="off" placeholder="Search Google or type a URL">
+      <span id="zoom-ind" hidden></span>
+      <button class="ob" id="btn-star" title="Bookmark this tab (⌘D)"></button>
+    </div>
+    <button class="tb shield" id="btn-shields" title="Shields"><span class="badge" id="shield-count"></span></button>
+    <div class="ext-wrap" id="ext-wrap">
+      <browser-action-list id="actions" alignment="bottom left"></browser-action-list>
+    </div>
+    <button class="tb" id="btn-downloads" title="Downloads" hidden><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/></svg></button>
+    <button class="tb ai-btn" id="btn-ai" title="Claude (⇧⌘.)"><span class="ai-glyph"></span><span class="lbl">Claude</span></button>
+    <button class="avatar" id="btn-profile" title="Account"></button>
+    <button class="tb" id="btn-menu" title="Menu"></button>
+  </header>
+
+  <nav id="bookmarks-bar"></nav>
+
+  <div id="main">
+    <aside id="sidebar">
+      <div id="sidebar-panel">
+        <div id="pinned"></div>
+        <div id="tabs" role="tablist"></div>
+        <button id="new-tab"><span class="plus"></span><span class="lbl">New Tab</span><kbd>⌘T</kbd></button>
+        <div class="spacer"></div>
+        <div id="sidebar-foot">
+          <button class="sf" id="sf-bookmarks" title="Bookmarks"></button>
+          <button class="sf" id="sf-history" title="History"></button>
+          <button class="sf" id="sf-ext" title="Extensions"></button>
+          <button class="sf" id="sf-settings" title="Settings"></button>
+          <span class="grow"></span>
+          <button class="sf" id="sf-collapse" title="Collapse sidebar"></button>
+        </div>
+      </div>
+    </aside>
+
+    <section id="center">
+      <div id="findbar" hidden>
+        <input id="find-input" placeholder="Find in page" spellcheck="false">
+        <span id="find-count"></span>
+        <button class="fb" id="find-prev"></button>
+        <button class="fb" id="find-next"></button>
+        <button class="fb" id="find-close"></button>
+      </div>
+      <div id="content"><div id="crash" hidden><div class="crash-card"><div class="crash-ic"></div><h2>This tab crashed</h2><p>Something went wrong while showing this page.</p><button id="crash-reload">Reload</button></div></div></div>
+    </section>
+
+    <aside id="ai">
+      <div class="ai-resize" id="ai-resize"></div>
+      <div class="ai-head">
+        <div class="ai-title"><span class="ai-logo"></span>Claude</div>
+        <div class="seg" id="ai-mode">
+          <button data-mode="chat" class="on">Chat</button>
+          <button data-mode="agent">Agent</button>
+        </div>
+        <button class="tb" id="ai-new" title="New conversation"></button>
+        <button class="tb" id="ai-close" title="Close"></button>
+      </div>
+      <div class="ai-agent-note" id="ai-agent-note" hidden>Agent mode: Claude can click, type and browse in this window. <span id="ai-perm"></span></div>
+      <div id="ai-log">
+        <div id="ai-empty">
+          <div class="ai-hero"><span class="ai-logo big"></span></div>
+          <h3>Hi, how can I help?</h3>
+          <p>I can see the page you're on. Ask anything, or try:</p>
+          <div class="chips">
+            <button data-q="summarize">Summarize this page</button>
+            <button data-q="Give me the key takeaways from this page as bullet points.">Key takeaways</button>
+            <button data-q="Explain this page simply, like I'm new to the topic.">Explain simply</button>
+            <button data-q="Translate the main content of this page into English.">Translate page</button>
+            <button data-q="Draft a reply to the email or message I'm looking at. Keep it friendly and concise.">Draft a reply</button>
+            <button data-q="Find 3 other good sources related to this page and tell me how they differ.">Related sources</button>
+          </div>
+        </div>
+      </div>
+      <div class="ai-foot">
+        <div class="ai-ctx">
+          <button id="ai-pagectx" class="ctx-chip on" title="Send the visible page text with each message"><span class="ic-wrap"></span><span id="ai-pagectx-lbl">This page</span></button>
+        </div>
+        <div class="ai-input-wrap">
+          <textarea id="ai-input" rows="1" placeholder="Ask Claude about this page…"></textarea>
+          <button id="ai-send" title="Send (Enter)"></button>
+        </div>
+        <div class="ai-hint" id="ai-hint">Uses your Claude subscription via Claude Code</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- overlays (shown while the UI is raised above web content) -->
+  <div id="backdrop" hidden></div>
+  <div id="omni-pop" class="pop" hidden></div>
+  <div id="shield-pop" class="pop" hidden></div>
+  <div id="dl-pop" class="pop" hidden></div>
+  <div id="toast"></div>
+
+  <script src="icons.js"></script>
+  <script src="markdown.js"></script>
+  <script src="browser.js"></script>
+</body>
+</html>

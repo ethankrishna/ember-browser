@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.selftest*/
+.st*/
+*.log
+build/icon.iconset/
+install-update.sh
+.DS_Store

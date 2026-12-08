@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>History</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+  .day { font-size: 13px; font-weight: 650; color: var(--text-2); margin: 22px 0 8px; }
+  .h { display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-top: 1px solid var(--line); }
+  .h:first-child { border-top: 0; }
+  .h:hover { background: rgba(255,255,255,.03); }
+  .h .tm { color: var(--text-3); font-size: 12px; width: 64px; flex: none; font-variant-numeric: tabular-nums; }
+  .h img { width: 16px; height: 16px; flex: none; }
+  .h .grow { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: baseline; }
+  .h .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+  .h .u { color: var(--text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h .x { opacity: 0; border: 0; background: none; color: var(--text-3); width: 26px; height: 26px; border-radius: 7px; }
+  .h:hover .x { opacity: 1; } .h .x:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .head { display: flex; gap: 12px; align-items: center; }
+  .empty { padding: 40px; text-align: center; color: var(--text-3); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <h1><span class="logo">⟲</span>History</h1>
+    <a class="nav on" href="#">All history</a>
+    <a class="nav" id="clear" href="#">Clear browsing data…</a>
+  </nav>
+  <main class="main" style="max-width:1000px">
+    <div class="head"><input class="search" id="q" placeholder="Search history"></div>
+    <div id="list"></div>
+  </main>
+</div>
+<script src="/common.js"></script>
+<script src="/history.js"></script>
+</body>
+</html>

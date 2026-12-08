@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Can't reach this page</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; }
+  .box { max-width: 520px; padding: 30px; }
+  .ic { width: 64px; height: 64px; border-radius: 18px; background: #26272e; display: grid; place-items: center; font-size: 30px; margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0 0 10px; }
+  p { color: var(--text-2); line-height: 1.55; }
+  code { color: var(--text-3); font-size: 12px; }
+  .acts { display: flex; gap: 8px; margin-top: 22px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="ic">🔌</div>
+    <h1 id="h">This site can’t be reached</h1>
+    <p id="p"></p>
+    <code id="c"></code>
+    <div class="acts"><button class="btn primary" id="retry">Try again</button><button class="btn" id="search">Search Google instead</button></div>
+  </div>
+  <script src="/error.js"></script>
+</body>
+</html>

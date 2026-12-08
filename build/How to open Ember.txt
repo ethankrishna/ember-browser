@@ -1,0 +1,28 @@
+How to install Ember
+====================
+
+1. Drag Ember onto the Applications folder in this window.
+2. Open your Applications folder and double-click Ember.
+3. macOS will say Ember "can't be verified" or "can't be opened". That's expected
+   (it isn't from the App Store). Click Done / Cancel, then:
+     System Settings > Privacy & Security > scroll down > "Open Anyway" next to Ember
+   Confirm, and Ember opens. You only have to do this once.
+
+First launch
+------------
+- Create your Ember account (name, username, password). It stays on your Mac only.
+- Tick "Import bookmarks & extensions from Google Chrome" if you use Chrome.
+- Open Gmail from the new tab page and sign in to Google as usual.
+
+Claude AI (optional)
+--------------------
+The Claude panel uses Claude Code with YOUR OWN Claude subscription (Pro or Max):
+  1. Install Claude Code: https://claude.com/code
+  2. Open Terminal, type:  claude   and sign in with your Claude account.
+  3. Back in Ember, click the "Claude" button (or press Cmd+J).
+Everything else in Ember works without it.
+
+Handy shortcuts
+---------------
+Cmd+T new tab · Cmd+W close tab · Shift+Cmd+T reopen tab · Shift+Cmd+S toggle sidebar
+Cmd+D bookmark · Cmd+J ask Claude · Shift+Cmd+U summarize page · Cmd+, settings

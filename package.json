@@ -1,0 +1,127 @@
+{
+  "name": "ember-browser",
+  "version": "1.0.0",
+  "description": "Ember — a fast, private browser with vertical tabs, Chrome extensions and Claude built in",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "selftest": "EMBER_SELFTEST=$PWD/.selftest EMBER_USER_DATA=$PWD/.selftest/userdata electron .",
+    "dist": "electron-builder --mac --dir"
+  },
+  "author": "ethankrishna",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "cross-fetch": "^4.1.0",
+    "electron-chrome-extensions": "^4.10.0",
+    "electron-chrome-web-store": "^0.13.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Ember",
+  "build": {
+    "appId": "com.ember.browser",
+    "productName": "Ember",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**",
+      "ui/**",
+      "pages/**",
+      "node_modules/**",
+      "package.json",
+      "!src/selftest.js"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "identity": "-",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Websites may ask to use your camera.",
+        "NSMicrophoneUsageDescription": "Websites may ask to use your microphone.",
+        "NSLocationUsageDescription": "Websites may ask for your location."
+      },
+      "hardenedRuntime": false
+    },
+    "protocols": [
+      {
+        "name": "Web",
+        "schemes": [
+          "http",
+          "https"
+        ]
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "html",
+          "htm"
+        ],
+        "name": "HTML Document",
+        "role": "Viewer"
+      }
+    ],
+    "dmg": {
+      "title": "Ember",
+      "contents": [
+        {
+          "x": 170,
+          "y": 180,
+          "type": "file"
+        },
+        {
+          "x": 450,
+          "y": 180,
+          "type": "link",
+          "path": "/Applications"
+        },
+        {
+          "x": 130,
+          "y": 360,
+          "type": "file",
+          "path": "build/How to open Ember.txt"
+        },
+        {
+          "x": 310,
+          "y": 360,
+          "type": "file",
+          "path": "README.md"
+        },
+        {
+          "x": 490,
+          "y": 360,
+          "type": "file",
+          "path": "LICENSE"
+        }
+      ],
+      "window": {
+        "width": 620,
+        "height": 480
+      }
+    },
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ethankrishna/ember-browser.git"
+  },
+  "homepage": "https://github.com/ethankrishna/ember-browser"
+}

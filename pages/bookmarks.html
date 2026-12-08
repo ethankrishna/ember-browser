@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Bookmarks</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+  .folder-nav { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--text-2); }
+  .folder-nav:hover { background: rgba(255,255,255,.05); color: var(--text); }
+  .folder-nav.on { background: rgba(255,95,46,.13); color: #ffb08f; }
+  .folder-nav.sub { padding-left: 28px; font-size: 13px; }
+  .folder-nav.drop { box-shadow: inset 0 0 0 2px var(--accent); }
+  .bm { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); transition: background .12s; }
+  .bm:first-child { border-top: 0; }
+  .bm:hover { background: rgba(255,255,255,.03); }
+  .bm img, .bm .fic { width: 18px; height: 18px; flex: none; }
+  .bm .grow { flex: 1; min-width: 0; }
+  .bm .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bm .u { color: var(--text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bm .act { opacity: 0; display: flex; gap: 4px; }
+  .bm:hover .act { opacity: 1; }
+  .bm .act button { border: 0; background: #2a2b32; border-radius: 7px; padding: 4px 9px; font-size: 12px; }
+  .bm .act button:hover { background: #34353e; }
+  .bm.dragging { opacity: .4; }
+  .bm.edit .grow { display: flex; gap: 8px; }
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .head h2 { margin: 0; flex: 1; }
+  .empty { padding: 30px; text-align: center; color: var(--text-3); }
+  .crumbs { color: var(--text-3); font-size: 12px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <h1><span class="logo">★</span>Bookmarks</h1>
+    <div id="folders"></div>
+  </nav>
+  <main class="main" style="max-width:1000px">
+    <div class="head"><input class="search" id="q" placeholder="Search bookmarks"></div>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="head"><h2 id="title">Bookmarks bar</h2><button class="btn" id="add-folder">New folder</button><button class="btn" id="add-bm">Add bookmark</button></div>
+    <div class="card" id="list"></div>
+  </main>
+</div>
+<script src="/common.js"></script>
+<script src="/bookmarks.js"></script>
+</body>
+</html>
